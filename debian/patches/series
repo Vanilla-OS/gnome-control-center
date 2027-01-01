@@ -5,3 +5,4 @@ debian/Revert-wellbeing-Synchronize-settings-with-malcontent.patch
 debian/keyboard-Set-debian-keyboard-config.patch
 vanillaos/vanilla-updates-utility.patch
 vanillaos/vanilla-prime-utility.patch
+vanillaos/vanilla-fcitx-input-engine.patch
