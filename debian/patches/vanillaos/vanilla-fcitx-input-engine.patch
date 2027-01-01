@@ -4,9 +4,9 @@ Date: Mon, 28 Dec 2026 16:09:37 +0000
 Subject: vanilla-fcitx-input-engine
 
 ---
- panels/keyboard/cc-keyboard-panel.blp |  39 +++++-
- panels/keyboard/cc-keyboard-panel.c   | 176 ++++++++++++++++++++++++++++++++++
- 2 files changed, 214 insertions(+), 1 deletion(-)
+ panels/keyboard/cc-keyboard-panel.blp |  39 +++++++-
+ panels/keyboard/cc-keyboard-panel.c   | 178 ++++++++++++++++++++++++++++++++++
+ 2 files changed, 216 insertions(+), 1 deletion(-)
 
 diff --git a/panels/keyboard/cc-keyboard-panel.blp b/panels/keyboard/cc-keyboard-panel.blp
 index d3e40db..4109dcc 100644
@@ -66,7 +66,7 @@ index d3e40db..4109dcc 100644
          title: _("Input Source Switching");
  
 diff --git a/panels/keyboard/cc-keyboard-panel.c b/panels/keyboard/cc-keyboard-panel.c
-index dec5ebf..8f2ce6a 100644
+index dec5ebf..0ecb703 100644
 --- a/panels/keyboard/cc-keyboard-panel.c
 +++ b/panels/keyboard/cc-keyboard-panel.c
 @@ -24,7 +24,11 @@
@@ -99,7 +99,7 @@ index dec5ebf..8f2ce6a 100644
  };
  
  CC_PANEL_REGISTER (CcKeyboardPanel, cc_keyboard_panel)
-@@ -125,6 +135,158 @@ keyboard_shortcuts_activated (CcKeyboardPanel *self)
+@@ -125,6 +135,160 @@ keyboard_shortcuts_activated (CcKeyboardPanel *self)
      cc_panel_push_subpage (CC_PANEL (self), page);
  }
  
@@ -241,12 +241,14 @@ index dec5ebf..8f2ce6a 100644
 +    use_fcitx = is_using_fcitx (self);
 +    update_input_engine_visibility (self);
 +    configure_fcitx_autostart (use_fcitx);
-+    set_ibus_service_enabled (!use_fcitx);
 +
-+    if (use_fcitx)
++    if (use_fcitx) {
++        set_ibus_service_enabled (FALSE);
 +        start_fcitx_flatpak ();
-+    else
++    } else {
 +        run_command_async ("flatpak run --command=fcitx5-remote org.fcitx.Fcitx5 --check -e");
++        set_ibus_service_enabled (TRUE);
++    }
 +}
 +
 +static void
@@ -258,7 +260,7 @@ index dec5ebf..8f2ce6a 100644
  static void
  cc_keyboard_panel_set_property (GObject *object, guint property_id, const GValue *value, GParamSpec *pspec)
  {
-@@ -174,7 +336,11 @@ cc_keyboard_panel_class_init (CcKeyboardPanelClass *klass)
+@@ -174,7 +338,11 @@ cc_keyboard_panel_class_init (CcKeyboardPanelClass *klass)
      gtk_widget_class_set_template_from_resource (widget_class,
                                                   "/org/gnome/control-center/keyboard/cc-keyboard-panel.ui");
  
@@ -270,7 +272,7 @@ index dec5ebf..8f2ce6a 100644
      gtk_widget_class_bind_template_child (widget_class, CcKeyboardPanel, per_window_source);
      gtk_widget_class_bind_template_child (widget_class, CcKeyboardPanel, same_source);
      gtk_widget_class_bind_template_child (widget_class, CcKeyboardPanel, alt_chars_row);
-@@ -184,6 +350,8 @@ cc_keyboard_panel_class_init (CcKeyboardPanelClass *klass)
+@@ -184,6 +352,8 @@ cc_keyboard_panel_class_init (CcKeyboardPanelClass *klass)
      gtk_widget_class_bind_template_callback (widget_class, alt_chars_row_activated);
      gtk_widget_class_bind_template_callback (widget_class, compose_row_activated);
      gtk_widget_class_bind_template_callback (widget_class, keyboard_shortcuts_activated);
@@ -279,7 +281,7 @@ index dec5ebf..8f2ce6a 100644
  }
  
  static gboolean
-@@ -218,6 +386,14 @@ cc_keyboard_panel_init (CcKeyboardPanel *self)
+@@ -218,6 +388,14 @@ cc_keyboard_panel_init (CcKeyboardPanel *self)
  
      self->input_source_settings = g_settings_new ("org.gnome.desktop.input-sources");
  
